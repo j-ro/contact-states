@@ -1,9 +1,9 @@
 bioguide: SWe00213
 contact_form:
   method: post
-  action: contactgovernor.aspx
+  action: "./EForm.aspx?__cid=FSL_OHGOV&__fid=100002&iframe=Y"
   steps:
-    - visit: "https://governor.ohio.gov/wps/portal/gov/governor/contact"
+    - visit: "https://iqconnect.lmhostediq.com/iqExtranet/EForm.aspx?__cid=FSL_OHGOV&__fid=100002&iframe=Y"
     - fill_in:
         - name: qi_2_first_name
           selector: "#qi_2_first_name"
@@ -21,6 +21,8 @@ contact_form:
           selector: "#qi_3"
           value: $MESSAGE
           required: true
+    - javascript:
+        - value: document.querySelector("#g-recaptcha-response").style.display = "block";
     - recaptcha:
         - value: true
     - click_on:
