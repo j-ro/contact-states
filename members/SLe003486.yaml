@@ -1,40 +1,48 @@
 bioguide: SLe003486
 contact_form:
   method: post
-  action: Contact.aspx
+  action: "/Senators/WebApplications/Contact?handler=Submit"
   steps:
-    - visit: "https://www.senate.mo.gov/DistrictWebApplication/Contact?DistrictNumber=09"
+    - visit: "https://www.senate.mo.gov/Senators/WebApplications/Contact?DistrictNumber=09"
     - fill_in:
-        - name: "ctl00$MainContent$txtName"
-          selector: "#MainContent_txtName"
+        - name: "Contact.Name"
+          selector: "#Contact_Name"
           value: $NAME_FULL
           required: true
-        - name: "ctl00$MainContent$txtAddress"
-          selector: "#MainContent_txtAddress"
-          value: $ADDRESS_STREET
+        - name: "Contact.PhoneNumber"
+          selector: "#Contact_PhoneNumber"
+          value: $PHONE
           required: true
-        - name: "ctl00$MainContent$txtCity"
-          selector: "#MainContent_txtCity"
-          value: $ADDRESS_CITY
-          required: true
-        - name: "ctl00$MainContent$txtZip"
-          selector: "#MainContent_txtZip"
-          value: $ADDRESS_ZIP5
-          required: true
-        - name: "ctl00$MainContent$txtZip4"
-          selector: "#MainContent_txtZip4"
-          value: $ADDRESS_ZIP4
-          required: true
-        - name: "ctl00$MainContent$txtEmail"
-          selector: "#MainContent_txtEmail"
+        - name: "Contact.Email"
+          selector: "#Contact_Email"
           value: $EMAIL
           required: true
-        - name: "ctl00$MainContent$txtSubject"
-          selector: "#MainContent_txtSubject"
+        - name: "Contact.Address"
+          selector: "#Contact_Address"
+          value: $ADDRESS_STREET
+          required: true
+        - name: "Contact.City"
+          selector: "#Contact_City"
+          value: $ADDRESS_CITY
+          required: true
+        - name: "Contact.State"
+          selector: "#Contact_State"
+          value: $ADDRESS_STATE_POSTAL_ABBREV
+          required: true
+        - name: "Contact.Zip5"
+          selector: "#Contact_Zip5"
+          value: $ADDRESS_ZIP5
+          required: true
+        - name: "Contact.Zip4"
+          selector: "#Contact_Zip4"
+          value: $ADDRESS_ZIP4
+          required: true
+        - name: "Contact.Subject"
+          selector: "#Contact_Subject"
           value: $SUBJECT
           required: true
-        - name: "ctl00$MainContent$txtMessage"
-          selector: "#MainContent_txtMessage"
+        - name: "Contact.Message"
+          selector: "#Contact_Message"
           value: $MESSAGE
           required: true
     - javascript:
@@ -42,10 +50,10 @@ contact_form:
     - recaptcha:
       - value: true
     - click_on:
-        - value: Send Message
-          selector: "#MainContent_btnSend"
+        - value: Submit
+          selector: "button[formaction*='handler=Submit']"
   success:
     headers:
       status: 200
     body:
-      contains: Your message has been sent.
+      contains: Your message has been
