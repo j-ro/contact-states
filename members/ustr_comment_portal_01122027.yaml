@@ -1,68 +1,244 @@
-bioguide: nyc_mayor_042026 #TODO: use naming convention to rename each new file
+bioguide: ustr_comment_portal_01122027 #TODO: use naming convention to rename each new file
 contact_form:
   method: POST
-  action: "https://apps.nyc.gov/nyc-mailform/validation"
+  action: "https://comments.ustr.gov/s/submit-new-comment?docketNumber=USTR-2026-0595"
   steps:
-    - visit: "https://www.nyc.gov/mayors-office/contact-the-mayor"
+    - visit: "https://comments.ustr.gov/s/submit-new-comment?docketNumber=USTR-2026-0595"
+
+    # Setup: define shadow-DOM helpers on window.__ustr (ES5 only, for PhantomJS),
+    # add plain light-DOM staging textareas that fill_in CAN reach, and start
+    # watching for page 1's first field. When it appears, a visible marker div
+    # (#__ustr_p1) is added to the light DOM so a normal `find` can wait on it.
+    - javascript:
+      - value: |
+          window.__ustr = window.__ustr || (function () {
+            function all(sel) {
+              var out = [];
+              (function walk(root) {
+                var m = root.querySelectorAll(sel), i;
+                for (i = 0; i < m.length; i++) { out.push(m[i]); }
+                var a = root.querySelectorAll('*');
+                for (i = 0; i < a.length; i++) { if (a[i].shadowRoot) { walk(a[i].shadowRoot); } }
+              })(document);
+              return out;
+            }
+            function vis(el) {
+              return !!(el.offsetWidth || el.offsetHeight || (el.getClientRects && el.getClientRects().length));
+            }
+            function visibleOne(sel) {
+              var m = all(sel), i;
+              for (i = 0; i < m.length; i++) { if (vis(m[i])) { return m[i]; } }
+              return null;
+            }
+            function one(sel) {
+              var v = visibleOne(sel);
+              if (v) { return v; }
+              var m = all(sel);
+              return m.length === 1 ? m[0] : null;
+            }
+            function fire(el, type) {
+              var e = document.createEvent('Event');
+              e.initEvent(type, true, true);
+              el.dispatchEvent(e);
+            }
+            function txt(el) {
+              return (el.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+            }
+            function setVal(sel, val) {
+              var el = one(sel);
+              if (!el) { return false; }
+              var proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+              var d = Object.getOwnPropertyDescriptor(proto, 'value');
+              if (el.focus) { el.focus(); }
+              if (d && d.set) { d.set.call(el, val); } else { el.value = val; }
+              fire(el, 'input');
+              fire(el, 'change');
+              fire(el, 'blur');
+              return true;
+            }
+            function copy(stageId, sel) {
+              var s = document.getElementById(stageId);
+              return setVal(sel, s ? s.value : '');
+            }
+            function check(sel) {
+              var el = one(sel);
+              if (el && !el.checked) { el.click(); }
+              return !!el;
+            }
+            function checkByLabel(text) {
+              var labels = all('span.slds-form-element__label'), i, node, box;
+              for (i = 0; i < labels.length; i++) {
+                if (txt(labels[i]) !== text) { continue; }
+                box = null;
+                node = labels[i].parentNode;
+                while (node && node.querySelector && !box) {
+                  box = node.querySelector("input[type='checkbox']");
+                  if (!box && node.getAttribute && node.getAttribute('for') && node.getRootNode) {
+                    box = node.getRootNode().getElementById(node.getAttribute('for'));
+                  }
+                  node = node.parentNode;
+                }
+                if (box) {
+                  if (!box.checked) { box.click(); }
+                  return true;
+                }
+                labels[i].parentNode.click();
+                return true;
+              }
+              return false;
+            }
+            function findButton(label) {
+              var b = all('button'), i;
+              for (i = 0; i < b.length; i++) {
+                if (vis(b[i]) && txt(b[i]) === label) { return b[i]; }
+              }
+              return null;
+            }
+            function clickButton(label) {
+              var b = findButton(label);
+              if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') { return false; }
+              b.click();
+              return true;
+            }
+            function marker(id, text) {
+              if (document.getElementById(id)) { return; }
+              var d = document.createElement('div');
+              d.id = id;
+              d.style.cssText = 'display:block;position:relative;z-index:99999;background:#fff;color:#000;padding:2px;';
+              d.appendChild(document.createTextNode(text || id));
+              document.body.appendChild(d);
+            }
+            function whenFound(sel, id) {
+              var t = setInterval(function () {
+                if (visibleOne(sel)) { clearInterval(t); marker(id); }
+              }, 250);
+            }
+            function deepText() {
+              var s = document.body ? (document.body.textContent || '') : '';
+              (function walk(root) {
+                var a = root.querySelectorAll('*'), i;
+                for (i = 0; i < a.length; i++) {
+                  if (a[i].shadowRoot) { s += ' ' + (a[i].shadowRoot.textContent || ''); walk(a[i].shadowRoot); }
+                }
+              })(document);
+              return s.replace(/\s+/g, ' ');
+            }
+            function whenText(str, id, text) {
+              var t = setInterval(function () {
+                if (deepText().indexOf(str) !== -1) { clearInterval(t); marker(id, text); }
+              }, 250);
+            }
+            function stage(ids) {
+              var box = document.getElementById('__ustr_stage');
+              if (!box) {
+                box = document.createElement('div');
+                box.id = '__ustr_stage';
+                box.style.cssText = 'display:block;position:relative;z-index:99999;background:#fff;padding:4px;';
+                document.body.insertBefore(box, document.body.firstChild);
+              }
+              for (var i = 0; i < ids.length; i++) {
+                if (!document.getElementById(ids[i])) {
+                  var ta = document.createElement('textarea');
+                  ta.id = ids[i];
+                  ta.name = ids[i];
+                  ta.style.cssText = 'display:block;width:300px;height:20px;';
+                  box.appendChild(ta);
+                }
+              }
+            }
+            function proxyButton(id, label) {
+              if (document.getElementById(id)) { return; }
+              var b = document.createElement('button');
+              b.id = id;
+              b.type = 'button';
+              b.style.cssText = 'display:block;position:relative;z-index:99999;';
+              b.appendChild(document.createTextNode('proxy: ' + label));
+              b.onclick = function () { clickButton(label); };
+              document.body.appendChild(b);
+            }
+            return {
+              all: all, one: one, setVal: setVal, copy: copy, check: check, checkByLabel: checkByLabel,
+              clickButton: clickButton, whenFound: whenFound, whenText: whenText,
+              stage: stage, proxyButton: proxyButton, marker: marker
+            };
+          })();
+          window.__ustr.stage(['__ustr_first', '__ustr_last', '__ustr_email', '__ustr_message']);
+          window.__ustr.whenFound("input[name='First_Name__c']", '__ustr_p1');
     - find:
-        - selector: "#form-button-1802421075"
-    - javascript: 
-      - value: "Array.prototype.forEach.call(document.querySelectorAll('style,[rel=\"stylesheet\"],[type=\"text/css\"]'), function(element){ try{ element.parentNode.removeChild(element) } catch(err){} });"
+      - selector: "#__ustr_p1"
+        options:
+          wait: 20
+
+    # Fill the plain staging fields. $VARIABLES are substituted here by fill_in,
+    # and the JS steps below copy them into the real shadow-DOM fields. This also
+    # avoids quoting bugs from apostrophes etc. in the message text.
     - fill_in:
-        - name: FIRST
-          selector: "input[name='FIRST']"
-          value: $NAME_FIRST
-          required: true
-        - name: LAST
-          selector: "input[name='LAST']"
-          value: $NAME_LAST
-          required: true
-        - name: ADDR1
-          selector: "input[name='ADDR1']"
-          value: $ADDRESS_STREET
-          required: true
-        - name: CITY
-          selector: "input[name='CITY']"
-          value: $ADDRESS_CITY
-          required: true
-        - name: ZIP
-          selector: "input[name='ZIP']"
-          value: $ADDRESS_ZIP5
-          required: true
-        - name: EMAIL
-          selector: "input[name='EMAIL']"
-          value: $EMAIL
-          required: true
-        - name: MSG
-          selector: "textarea[name='MSG']"
-          value: $MESSAGE
-          required: true
-          max_length: 500
-    - select:
-        - name: Topic
-          selector: "select[name='Topic']"
-          value: $TOPIC
-          required: true
-          options:
-            General Views: VIEWS
-    - wait:
-        - value: 10
+      - name: First_Name__c
+        selector: "#__ustr_first"
+        value: $NAME_FIRST
+        required: true
+      - name: Last_Name__c
+        selector: "#__ustr_last"
+        value: $NAME_LAST
+        required: true
+      - name: Email__c
+        selector: "#__ustr_email"
+        value: $EMAIL
+        required: true
+      - name: Long_Text_Value__c
+        selector: "#__ustr_message"
+        value: $MESSAGE
+        required: true
+
+    # Page 1. TODO: confirm these three fields are on page 1 and that the names match.
     - javascript:
-        - value: document.querySelector("#g-recaptcha-response-100000").style.display = "block";
+      - value: |
+          window.__ustr.copy('__ustr_first', "input[name='First_Name__c']");
+          window.__ustr.copy('__ustr_last', "input[name='Last_Name__c']");
+          window.__ustr.copy('__ustr_email', "input[name='Email__c']");
+    # Separate step so Salesforce can re-render (and enable Next) before the click.
     - javascript:
-        - value: document.querySelector("#g-recaptcha-response").style.display = "block";
+      - value: |
+          window.__ustr.whenFound("textarea[name='Long_Text_Value__c']", '__ustr_p2');
+          window.__ustr.clickButton('Next');
+    - find:
+      - selector: "#__ustr_p2"
+        options:
+          wait: 20
+
+    # Page 2: the comment and the two checkbox questions. Checkboxes are matched by
+    # their exact visible label text (whitespace-normalized).
+    # TODO: exact label text of the second checkbox.
     - javascript:
-        - value: "var field = document.querySelector('textarea[name=\"g-recaptcha-response\"]'); field.style.display = 'block'; field.style.visibility = 'visible'; field.removeAttribute('disabled'); document.querySelector('#form-contact-the-mayor').appendChild(temp1); field.value = '$RECAPTCHA_TOKEN'"
+      - value: |
+          window.__ustr.copy('__ustr_message', "textarea[name='Long_Text_Value__c']");
+          window.__ustr.checkByLabel('Chapter 2 (National Treatment and Market Access for Goods)');
+          window.__ustr.checkByLabel('Aerospace');
+
+    # TODO: if there is a page 3, replace the selector with a field that only appears
+    # there and repeat this pattern for each further page. If Submit is on page 2,
+    # delete these two steps.
     - javascript:
-        - value: "var field = document.querySelector('textarea[name=\"g-recaptcha-response\"]'); field.dispatchEvent(new Event('change', { bubbles: true })); field.dispatchEvent(new Event('input', { bubbles: true }))"
-    - find: 
-        - value: "#g-recaptcha-response-100000"
-    - recaptcha:
-        - value: true
+      - value: |
+          window.__ustr.whenFound("fileSensitivity", '__ustr_p3');
+          window.__ustr.clickButton('Next');
+    - find:
+      - selector: "#__ustr_p3"
+        options:
+          wait: 20
+
+    # Submit. Start watching for the confirmation text (it will be inside a shadow DOM,
+    # so success.body can't see it directly), and add a light-DOM proxy button that
+    # click_on can reach. Clicking the proxy clicks the real button.
+    # TODO: exact submit button label and confirmation text.
+    - javascript:
+      - value: |
+          window.__ustr.whenText('Your comment has been submitted', '__ustr_done', 'USTR_SUBMISSION_CONFIRMED');
+          window.__ustr.proxyButton('__ustr_submit', 'Submit');
     - click_on:
-        - selector: ".form-button-1802421075"
+      - selector: "#__ustr_submit"
   success:
     headers:
       status: 200
     body:
-      contains: "Your message has been received. Thank you for contacting my office."
+      contains: "USTR_SUBMISSION_CONFIRMED"
