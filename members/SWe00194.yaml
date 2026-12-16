@@ -1,9 +1,13 @@
 bioguide: SWe00194
 contact_form:
   method: post
-  action: "https://www-njlib.state.nj.us/GOV_TRANS_APPLICANTS/BTCustomServlet"
+  action: "https://www-njlib.nj.gov/GOV_TRANS_APPLICANTS/BTCustomServlet"
   steps:
-    - visit: "https://www-njlib.state.nj.us/GOV_TRANS_APPLICANTS/BTCustomServlet"
+    - visit: "https://www-njlib.nj.gov/GOV_TRANS_APPLICANTS/BTCustomServlet"
+    - find:
+        - selector: "#ISSUE"
+          options:
+            wait: 20
     - select:
         - name: ISSUE
           selector: "#ISSUE"
@@ -16,36 +20,45 @@ contact_form:
             Banking: Banking
             Birth/Death Certificates: Birth/Death Certificates
             Business: Business
-            Children and Families: Children and Families
             Child Support: Child Support
+            Children and Families: Children and Families
             Civil Service Commission: Civil Service Commission
+            Community Affairs: Community Affairs
             Consumer Affairs: Consumer Affairs
+            CORONAVIRUS - COVID 19: CORONAVIRUS - COVID 19
             Corrections: Corrections
             Developmental Disabilities: Developmental Disabilities
             Division on Elections: Division on Elections
             Education: Education
             Environment: Environment
+            EZPass: EZPass
             Family Care/Medicaid: Family Care/Medicaid
+            Garden State Parkway: Garden State Parkway
             Health: Health
             Housing: Housing
             Human Services: Human Services
             Insurance: Insurance
-            Invitations/Scheduling: Invitations/Scheduling
             Labor: Labor
             Law and Public Safety: Law and Public Safety
             Licensing Boards: Licensing Boards
             Lottery: Lottery
             Mental Health Services: Mental Health Services
-            Military and Veterans Affairs: Military and Veterans Affairs
+            Military Affairs: Military Affairs
+            Motor Vehicle Commission: Motor Vehicle Commission
+            Motor Vehicles: Motor Vehicles
+            NJTransit: NJTransit
             Pensions and Retirements: Pensions and Retirements
             Public Utilities: Public Utilities
             Requesting Proclamations / Special Letter: Requesting Proclamations / Special Letter
             Superstorm Sandy/CDBG: Superstorm Sandy/CDBG
             Taxation: Taxation
             Temporary Disability: Temporary Disability
-            Transportation / Motor Vehicles: Transportation / Motor Vehicles
+            Transportation: Transportation
+            Treasury: Treasury
             Unclaimed Property: Unclaimed Property
             Unemployment: Unemployment
+            Veterans Affairs: Veterans Affairs
+            Other: Other
     - fill_in:
         - name: FIRSTNAME
           selector: "#FIRSTNAME"
@@ -84,8 +97,14 @@ contact_form:
           selector: "#WFNOTE"
           value: $MESSAGE
           required: true
+    - select:
+        - name: STATE
+          selector: "#STATE"
+          value: $ADDRESS_STATE_POSTAL_ABBREV
+          required: true
+          options: US_STATES
     - javascript:
-        - value: "document.querySelector('[name=TOPIC]').selectedIndex = 1;"
+        - value: "(function(){ var t = document.querySelector('[name=TOPIC]'); if (t.options.length > 1) { t.selectedIndex = 1; } document.getElementById('subTopicSelected').value = t.value; })()"
     - click_on:
         - value: Submit
           selector: "input[name='Next']"
